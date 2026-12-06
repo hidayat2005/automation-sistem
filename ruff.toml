@@ -1,0 +1,15 @@
+target-version = "py313"
+line-length = 88
+
+exclude = [
+    ".venv",
+    "__pycache__",
+    ".pytest_cache",
+    "reports",
+    "screenshots",
+    "test-results",
+]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

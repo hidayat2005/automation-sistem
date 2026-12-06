@@ -1,0 +1,55 @@
+name: Automation Tests
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint dan Pengujian
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Siapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+
+      - name: Install dependensi
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install browser Playwright
+        run: python -m playwright install --with-deps chromium
+
+      - name: Lint dengan Ruff
+        run: ruff check .
+
+      - name: Jalankan pengujian
+        env:
+          HEADLESS: "true"
+        run: pytest
+
+      - name: Unggah laporan dan bukti
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: laporan-pengujian
+          path: |
+            reports/
+            screenshots/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 14

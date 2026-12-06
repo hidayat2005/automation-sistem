@@ -1,0 +1,8 @@
+{
+    "nama_kartu": "QA Tester",
+    "nomor_kartu": "4111111111111111",
+    "cvc": "123",
+    "bulan_kadaluarsa": "12",
+    "tahun_kadaluarsa": "2030",
+    "pesan": "Pesanan uji otomatis untuk UAS Penjaminan Mutu Perangkat."
+}

@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>Kontrol Pengujian — Automation Exercise</title>
+    <style>
+        :root {
+            --ink: #10181c;
+            --ink-soft: #40545c;
+            --muted: #5f7178;
+            --paper: #e7ecee;
+            --surface: #f8faf9;
+            --surface-2: #eef3f4;
+            --line: #c9d4d8;
+            --line-strong: #9fb1b6;
+            --teal: #0f5f6b;
+            --teal-dark: #0a444d;
+            --orange: #d9542b;
+            --green: #1e7a4d;
+            --red: #b83a2e;
+            --amber: #8f5b16;
+            --display: "Bahnschrift", "Arial Narrow", "Segoe UI", sans-serif;
+            --body: "Segoe UI", system-ui, -apple-system, sans-serif;
+            --mono: "Cascadia Mono", "Consolas", "Courier New", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        [hidden] {
+            display: none !important;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background-color: var(--paper);
+            background-image:
+                linear-gradient(rgba(16, 24, 28, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 24, 28, 0.035) 1px, transparent 1px);
+            background-size: 28px 28px;
+            color: var(--ink);
+            font-family: var(--body);
+            font-size: 15px;
+            line-height: 1.5;
+        }
+
+        ::selection {
+            background: var(--teal);
+            color: white;
+        }
+
+        a {
+            color: inherit;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .bilah-atas {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 12px 24px;
+            border-bottom: 1px solid var(--ink);
+            background: var(--ink);
+            color: #e8eeee;
+        }
+
+        .merek {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .merek-tanda {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: var(--orange);
+            font-family: var(--mono);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .merek strong {
+            display: block;
+            font-family: var(--display);
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.12em;
+            line-height: 1.1;
+            text-transform: uppercase;
+        }
+
+        .merek span {
+            display: block;
+            color: #9fb1b6;
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .bilah-meta {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            color: #9fb1b6;
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .bilah-meta strong {
+            color: #e8eeee;
+            font-weight: 400;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .wadah {
+            width: min(1180px, 100%);
+            margin: 0 auto;
+            padding: 34px 24px 48px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+            gap: 40px;
+            align-items: end;
+            padding-bottom: 30px;
+            border-bottom: 1px solid var(--line-strong);
+        }
+
+        .eyebrow {
+            margin: 0 0 10px;
+            color: var(--teal);
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-family: var(--display);
+            font-size: clamp(3.2rem, 7vw, 5.6rem);
+            font-weight: 600;
+            letter-spacing: -0.045em;
+            line-height: 0.92;
+        }
+
+        .hero-sub {
+            max-width: 54ch;
+            margin: 16px 0 0;
+            color: var(--ink-soft);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .status-baris {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .lampu {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--line-strong);
+        }
+
+        .lampu.siap {
+            background: var(--line-strong);
+        }
+
+        .lampu.jalan {
+            background: var(--orange);
+            animation: denyut 1.2s ease-in-out infinite;
+        }
+
+        .lampu.sukses {
+            background: var(--green);
+        }
+
+        .lampu.gagal {
+            background: var(--red);
+        }
+
+        .lampu.henti {
+            background: var(--amber);
+        }
+
+        @keyframes denyut {
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 rgba(217, 84, 43, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 0 7px rgba(217, 84, 43, 0);
+            }
+        }
+
+        #status {
+            font-family: var(--mono);
+            font-size: 11px;
+            letter-spacing: 0.12em;
+        }
+
+        .status-target {
+            padding-left: 10px;
+            border-left: 1px solid var(--line-strong);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 10px;
+            letter-spacing: 0.04em;
+        }
+
+        .hero-stat {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            border-top: 2px solid var(--ink);
+            border-bottom: 1px solid var(--line);
+        }
+
+        .hero-stat > div {
+            padding: 12px 10px;
+            border-left: 1px solid var(--line);
+        }
+
+        .hero-stat > div:first-child {
+            border-left: 0;
+            padding-left: 0;
+        }
+
+        .hero-stat span {
+            display: block;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 8px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .hero-stat strong {
+            display: inline-block;
+            margin-top: 4px;
+            font-family: var(--display);
+            font-size: 28px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .hero-stat small {
+            margin-left: 2px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 9px;
+        }
+
+        .grid-utama {
+            display: grid;
+            grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.65fr);
+            gap: 18px;
+            margin-top: 26px;
+        }
+
+        .panel {
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: var(--surface);
+            padding: 18px;
+        }
+
+        .panel-kepala {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--line);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.09em;
+            text-transform: uppercase;
+        }
+
+        .panel-kepala span:last-child {
+            color: var(--ink-soft);
+            font-variant-numeric: tabular-nums;
+            text-align: right;
+        }
+
+        .target-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .target-kartu {
+            display: grid;
+            grid-template-columns: auto minmax(0, 1fr);
+            gap: 2px 10px;
+            align-items: start;
+            padding: 12px;
+            border: 1px solid var(--line);
+            border-radius: 2px;
+            background: var(--surface-2);
+            color: var(--ink);
+            text-align: left;
+            transition: border-color 140ms ease, background 140ms ease;
+        }
+
+        .target-kartu:hover {
+            border-color: var(--teal);
+        }
+
+        .target-kartu:focus-visible {
+            outline: 2px solid var(--teal);
+            outline-offset: 2px;
+        }
+
+        .target-kartu:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .target-kartu.aktif {
+            border-color: var(--teal);
+            background: rgba(15, 95, 107, 0.08);
+            box-shadow: inset 3px 0 0 var(--teal);
+        }
+
+        .target-nomor {
+            grid-row: span 2;
+            color: var(--line-strong);
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.04em;
+        }
+
+        .target-kartu strong {
+            font-family: var(--display);
+            font-size: 19px;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .target-jumlah {
+            color: var(--teal);
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.04em;
+        }
+
+        .target-kartu small {
+            grid-column: 2;
+            color: var(--muted);
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        .opsi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 16px;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--line);
+        }
+
+        .opsi {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--ink-soft);
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.02em;
+        }
+
+        .opsi input {
+            width: 14px;
+            height: 14px;
+            accent-color: var(--teal);
+        }
+
+        .aksi {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-top: 16px;
+        }
+
+        .tombol {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 36px;
+            padding: 8px 14px;
+            border: 1px solid transparent;
+            border-radius: 2px;
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.06em;
+            text-decoration: none;
+            text-transform: uppercase;
+            transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+        }
+
+        .tombol:focus-visible {
+            outline: 2px solid var(--teal);
+            outline-offset: 2px;
+        }
+
+        .tombol-utama {
+            background: var(--teal);
+            color: white;
+        }
+
+        .tombol-utama:hover {
+            background: var(--teal-dark);
+        }
+
+        .tombol-bahaya {
+            border-color: var(--red);
+            background: transparent;
+            color: var(--red);
+        }
+
+        .tombol-bahaya:hover {
+            background: rgba(184, 58, 46, 0.08);
+        }
+
+        .tombol-garis {
+            border-color: var(--line-strong);
+            background: transparent;
+            color: var(--teal);
+        }
+
+        .tombol-garis:hover {
+            border-color: var(--teal);
+            background: rgba(15, 95, 107, 0.07);
+        }
+
+        .tombol:disabled,
+        .tombol.nonaktif {
+            cursor: not-allowed;
+            opacity: 0.45;
+        }
+
+        .pesan {
+            min-height: 18px;
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.02em;
+        }
+
+        .pesan.gagal {
+            color: var(--red);
+        }
+
+        .pesan.sukses {
+            color: var(--green);
+        }
+
+        .progres-track {
+            height: 10px;
+            margin-top: 14px;
+            overflow: hidden;
+            border: 1px solid var(--line);
+            background: var(--surface-2);
+        }
+
+        .progres-track span {
+            display: block;
+            width: 0;
+            height: 100%;
+            background: var(--teal);
+            transition: width 300ms ease;
+        }
+
+        .counter-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1px;
+            margin-top: 16px;
+            border: 1px solid var(--line);
+            background: var(--line);
+        }
+
+        .counter-grid > div {
+            padding: 10px;
+            background: var(--surface);
+        }
+
+        .counter-grid span {
+            display: block;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 8px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .counter-grid strong {
+            display: block;
+            margin-top: 2px;
+            font-family: var(--display);
+            font-size: 25px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .progres-catatan {
+            margin: 12px 0 0;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 9px;
+            line-height: 1.5;
+        }
+
+        .panel-log {
+            margin-top: 18px;
+            padding: 0;
+            overflow: hidden;
+            background: #0c1519;
+            border-color: var(--ink);
+        }
+
+        .panel-log .panel-kepala {
+            padding: 12px 16px;
+            border-color: rgba(255, 255, 255, 0.12);
+            color: #9fb1b6;
+        }
+
+        .panel-log .panel-kepala span:last-child {
+            color: #c9d4d8;
+        }
+
+        .log {
+            height: 330px;
+            margin: 0;
+            overflow: auto;
+            padding: 16px;
+            color: #c9d4d8;
+            font-family: var(--mono);
+            font-size: 10px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .panel-hasil {
+            margin-top: 18px;
+        }
+
+        .hasil-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 1px;
+            margin-top: 14px;
+            border: 1px solid var(--line);
+            background: var(--line);
+        }
+
+        .hasil-grid > div {
+            padding: 12px;
+            background: var(--surface);
+        }
+
+        .hasil-grid span {
+            display: block;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 8px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .hasil-grid strong {
+            display: block;
+            margin-top: 3px;
+            font-family: var(--display);
+            font-size: 24px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
+        }
+
+        .hasil-aksi {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+
+        .status-pil {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            border: 1px solid var(--line);
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .status-pil::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .status-pil.berhasil {
+            border-color: var(--green);
+            color: var(--green);
+        }
+
+        .status-pil.gagal {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .status-pil.dilewati {
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        .panel-riwayat {
+            margin-top: 18px;
+        }
+
+        .tabel-wrapper {
+            margin-top: 12px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 9px 10px;
+            border-bottom: 1px solid var(--line);
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        th {
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 8px;
+            font-weight: 400;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        td {
+            font-size: 11px;
+        }
+
+        td:first-child,
+        td:nth-child(3),
+        td:nth-child(4),
+        td:nth-child(5),
+        td:nth-child(6),
+        td:nth-child(7) {
+            font-family: var(--mono);
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
+        .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .status::before {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+            content: "";
+        }
+
+        .status.berhasil {
+            color: var(--green);
+        }
+
+        .status.gagal {
+            color: var(--red);
+        }
+
+        .status.dilewati {
+            color: var(--amber);
+        }
+
+        .baris-kosong td {
+            padding: 22px 10px;
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 10px;
+            text-align: center;
+        }
+
+        .kaki {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-top: 34px;
+            padding-top: 14px;
+            border-top: 1px solid var(--line-strong);
+            color: var(--muted);
+            font-family: var(--mono);
+            font-size: 9px;
+            letter-spacing: 0.03em;
+        }
+
+        @media (max-width: 980px) {
+            .hero {
+                grid-template-columns: 1fr;
+                gap: 24px;
+            }
+
+            .hero-stat {
+                max-width: 680px;
+            }
+
+            .grid-utama {
+                grid-template-columns: 1fr;
+            }
+
+            .hasil-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 680px) {
+            .bilah-atas {
+                padding: 10px 16px;
+            }
+
+            .bilah-meta {
+                display: none;
+            }
+
+            .wadah {
+                padding: 24px 16px 40px;
+            }
+
+            .hero h1 {
+                font-size: clamp(2.8rem, 15vw, 4.2rem);
+            }
+
+            .hero-stat strong {
+                font-size: 23px;
+            }
+
+            .target-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .opsi-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .counter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .log {
+                height: 280px;
+            }
+
+            .hasil-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .panel {
+                padding: 14px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                scroll-behavior: auto !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="bilah-atas">
+        <div class="merek">
+            <span class="merek-tanda">AT</span>
+            <div>
+                <strong>Pengujian Otomasi</strong>
+                <span>Automation Exercise · Local Control</span>
+            </div>
+        </div>
+        <div class="bilah-meta">
+            <span>Waktu lokal <strong id="jam">--:--:--</strong></span>
+            <span>Server <strong>127.0.0.1</strong></span>
+        </div>
+    </header>
+
+    <main class="wadah">
+        <section class="hero">
+            <div>
+                <p class="eyebrow">Ruang kendali</p>
+                <h1>Kontrol pengujian</h1>
+                <p class="hero-sub">
+                    Jalankan suite, pantau log secara langsung, dan buka laporan
+                    tanpa berpindah jendela terminal. Pilih target, lalu mulai.
+                </p>
+                <div class="status-baris">
+                    <span id="lampu" class="lampu siap"></span>
+                    <strong id="status" aria-live="polite">SIAP</strong>
+                    <span id="targetAktif" class="status-target">Semua skenario</span>
+                </div>
+            </div>
+            <div class="hero-stat" aria-label="Ringkasan proses">
+                <div>
+                    <span>Durasi</span>
+                    <strong id="durasi">0,00</strong>
+                    <small>dtk</small>
+                </div>
+                <div>
+                    <span>Lulus</span>
+                    <strong id="lulus">0</strong>
+                </div>
+                <div>
+                    <span>Gagal</span>
+                    <strong id="gagal">0</strong>
+                </div>
+                <div>
+                    <span>Lewat</span>
+                    <strong id="dilewati">0</strong>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid-utama">
+            <section class="panel panel-target">
+                <div class="panel-kepala">
+                    <span>Target pengujian</span>
+                    <span id="labelTarget">Semua skenario</span>
+                </div>
+
+                <div class="target-grid" role="group" aria-label="Pilih target pengujian">
+                    <button type="button" class="target-kartu aktif" data-target="semua">
+                        <span class="target-nomor">01</span>
+                        <strong>Semua</strong>
+                        <span class="target-jumlah">23 skenario</span>
+                        <small>Smoke + regression + API</small>
+                    </button>
+                    <button type="button" class="target-kartu" data-target="smoke">
+                        <span class="target-nomor">02</span>
+                        <strong>Smoke</strong>
+                        <span class="target-jumlah">5 skenario</span>
+                        <small>Pemeriksaan cepat alur utama</small>
+                    </button>
+                    <button type="button" class="target-kartu" data-target="regression">
+                        <span class="target-nomor">03</span>
+                        <strong>Regression</strong>
+                        <span class="target-jumlah">11 skenario</span>
+                        <small>Alur bisnis dan interaksi UI</small>
+                    </button>
+                    <button type="button" class="target-kartu" data-target="api">
+                        <span class="target-nomor">04</span>
+                        <strong>API</strong>
+                        <span class="target-jumlah">7 skenario</span>
+                        <small>Endpoint produk dan akun</small>
+                    </button>
+                </div>
+
+                <div class="opsi-grid">
+                    <label class="opsi">
+                        <input type="checkbox" id="bersih" checked>
+                        <span>Bersihkan artefak lama</span>
+                    </label>
+                    <label class="opsi">
+                        <input type="checkbox" id="buka" checked>
+                        <span>Buka laporan otomatis</span>
+                    </label>
+                </div>
+
+                <div class="aksi">
+                    <button type="button" id="mulai" class="tombol tombol-utama">
+                        Mulai pengujian
+                    </button>
+                    <button type="button" id="hentikan" class="tombol tombol-bahaya" disabled>
+                        Hentikan
+                    </button>
+                    <a id="tautanLaporan" class="tombol tombol-garis nonaktif" href="#" target="_blank" rel="noopener" aria-disabled="true">
+                        Buka laporan
+                    </a>
+                </div>
+
+                <p id="pesan" class="pesan" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="panel panel-progres">
+                <div class="panel-kepala">
+                    <span>Progres</span>
+                    <span id="progresTeks">0 / 23</span>
+                </div>
+                <div id="progresBar" class="progres-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progres pengujian">
+                    <span id="progresIsi"></span>
+                </div>
+                <div class="counter-grid">
+                    <div>
+                        <span>Total</span>
+                        <strong id="cTotal">0</strong>
+                    </div>
+                    <div>
+                        <span>Selesai</span>
+                        <strong id="cSelesai">0</strong>
+                    </div>
+                    <div>
+                        <span>Lulus</span>
+                        <strong id="cLulus">0</strong>
+                    </div>
+                    <div>
+                        <span>Gagal</span>
+                        <strong id="cGagal">0</strong>
+                    </div>
+                </div>
+                <p class="progres-catatan">
+                    Progres dihitung dari status test yang terbaca di log.
+                    Angka final diambil dari ringkasan laporan.
+                </p>
+            </section>
+        </div>
+
+        <section class="panel panel-log">
+            <div class="panel-kepala">
+                <span>Log langsung</span>
+                <span id="logMeta">Menunggu</span>
+            </div>
+            <pre id="log" class="log" aria-live="polite">Belum ada proses. Pilih target lalu mulai pengujian.</pre>
+        </section>
+
+        <section id="hasil" class="panel panel-hasil" hidden>
+            <div class="panel-kepala">
+                <span>Hasil terakhir</span>
+                <span id="hasilId"></span>
+            </div>
+            <div class="hasil-grid">
+                <div>
+                    <span>Total</span>
+                    <strong id="hTotal">0</strong>
+                </div>
+                <div>
+                    <span>Lulus</span>
+                    <strong id="hLulus">0</strong>
+                </div>
+                <div>
+                    <span>Gagal</span>
+                    <strong id="hGagal">0</strong>
+                </div>
+                <div>
+                    <span>Lewat</span>
+                    <strong id="hDilewati">0</strong>
+                </div>
+                <div>
+                    <span>Durasi</span>
+                    <strong id="hDurasi">0</strong>
+                </div>
+                <div>
+                    <span>Persentase</span>
+                    <strong id="hPersen">0%</strong>
+                </div>
+            </div>
+            <div class="hasil-aksi">
+                <a id="tautanHasil" class="tombol tombol-garis" href="/laporan" target="_blank" rel="noopener">
+                    Buka laporan lengkap
+                </a>
+                <span id="hasilStatus" class="status-pil"></span>
+            </div>
+        </section>
+
+        <section class="panel panel-riwayat">
+            <div class="panel-kepala">
+                <span>Riwayat terakhir</span>
+                <span>5 run</span>
+            </div>
+            <div class="tabel-wrapper">
+                <table aria-label="Riwayat pengujian terakhir">
+                    <thead>
+                        <tr>
+                            <th scope="col">Waktu</th>
+                            <th scope="col">Target</th>
+                            <th scope="col">Total</th>
+                            <th scope="col">Lulus</th>
+                            <th scope="col">Gagal</th>
+                            <th scope="col">Durasi</th>
+                            <th scope="col">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelRiwayat">
+                        <tr class="baris-kosong">
+                            <td colspan="7">Belum ada riwayat pengujian.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer class="kaki">
+            <span>Sistem Pengujian Otomasi · Automation Exercise</span>
+            <span>Kontrol lokal · 127.0.0.1</span>
+        </footer>
+    </main>
+
+    <script>
+        const HARAPAN = {
+            semua: 23,
+            smoke: 5,
+            regression: 11,
+            api: 7
+        };
+
+        const LABEL = {
+            semua: "Semua skenario",
+            smoke: "Smoke test",
+            regression: "Regression test",
+            api: "API test"
+        };
+
+        const elemen = {
+            jam: document.getElementById("jam"),
+            lampu: document.getElementById("lampu"),
+            status: document.getElementById("status"),
+            targetAktif: document.getElementById("targetAktif"),
+            labelTarget: document.getElementById("labelTarget"),
+            durasi: document.getElementById("durasi"),
+            lulus: document.getElementById("lulus"),
+            gagal: document.getElementById("gagal"),
+            dilewati: document.getElementById("dilewati"),
+            mulai: document.getElementById("mulai"),
+            hentikan: document.getElementById("hentikan"),
+            bersih: document.getElementById("bersih"),
+            buka: document.getElementById("buka"),
+            pesan: document.getElementById("pesan"),
+            progresTeks: document.getElementById("progresTeks"),
+            progresBar: document.getElementById("progresBar"),
+            progresIsi: document.getElementById("progresIsi"),
+            cTotal: document.getElementById("cTotal"),
+            cSelesai: document.getElementById("cSelesai"),
+            cLulus: document.getElementById("cLulus"),
+            cGagal: document.getElementById("cGagal"),
+            log: document.getElementById("log"),
+            logMeta: document.getElementById("logMeta"),
+            hasil: document.getElementById("hasil"),
+            hasilId: document.getElementById("hasilId"),
+            hTotal: document.getElementById("hTotal"),
+            hLulus: document.getElementById("hLulus"),
+            hGagal: document.getElementById("hGagal"),
+            hDilewati: document.getElementById("hDilewati"),
+            hDurasi: document.getElementById("hDurasi"),
+            hPersen: document.getElementById("hPersen"),
+            hasilStatus: document.getElementById("hasilStatus"),
+            tautanLaporan: document.getElementById("tautanLaporan"),
+            tautanHasil: document.getElementById("tautanHasil"),
+            tabelRiwayat: document.getElementById("tabelRiwayat")
+        };
+
+        let targetDipilih = "semua";
+        let targetDisentuh = false;
+        let berjalan = false;
+        let logTerakhir = "";
+
+        function formatDurasi(nilai) {
+            return Number(nilai || 0).toLocaleString("id-ID", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+        }
+
+        function labelWaktu(entri) {
+            const cocok = /RUN-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})/.exec(entri.id_sesi || "");
+
+            if (cocok) {
+                return cocok[3] + "/" + cocok[2] + " " + cocok[4] + ":" + cocok[5];
+            }
+
+            return entri.waktu || "—";
+        }
+
+        function aturStatus(teks, kelas) {
+            elemen.status.textContent = teks;
+            elemen.lampu.className = "lampu " + kelas;
+        }
+
+        function aturPesan(teks, kelas) {
+            elemen.pesan.textContent = teks || "";
+            elemen.pesan.className = "pesan" + (kelas ? " " + kelas : "");
+        }
+
+        function aturTarget(target) {
+            targetDipilih = target;
+            elemen.labelTarget.textContent = LABEL[target];
+            elemen.targetAktif.textContent = LABEL[target];
+
+            document.querySelectorAll(".target-kartu").forEach(function (kartu) {
+                const aktif = kartu.dataset.target === target;
+                kartu.classList.toggle("aktif", aktif);
+                kartu.setAttribute("aria-pressed", String(aktif));
+            });
+        }
+
+        function aturTautanLaporan(aktif) {
+            if (aktif) {
+                elemen.tautanLaporan.href = "/laporan";
+                elemen.tautanLaporan.classList.remove("nonaktif");
+                elemen.tautanLaporan.removeAttribute("aria-disabled");
+            } else {
+                elemen.tautanLaporan.href = "#";
+                elemen.tautanLaporan.classList.add("nonaktif");
+                elemen.tautanLaporan.setAttribute("aria-disabled", "true");
+            }
+        }
+
+        function render(data) {
+            const ringkasan = data.ringkasan || null;
+            const sedangJalan = Boolean(data.berjalan);
+            const kode = data.kode;
+
+            berjalan = sedangJalan;
+
+            if (sedangJalan) {
+                aturStatus("BERJALAN", "jalan");
+            } else if (kode === 0) {
+                aturStatus("SELESAI", "sukses");
+            } else if (kode !== null && kode !== undefined) {
+                const dihentikan = (data.log || "").includes("dihentikan oleh pengguna");
+                aturStatus(dihentikan ? "DIHENTIKAN" : "GAGAL", dihentikan ? "henti" : "gagal");
+            } else {
+                aturStatus("SIAP", "siap");
+            }
+
+            if (sedangJalan) {
+                aturTarget(data.target);
+            } else if (!targetDisentuh && data.target && LABEL[data.target]) {
+                aturTarget(data.target);
+            } else {
+                elemen.targetAktif.textContent = LABEL[targetDipilih];
+            }
+
+            const total = Number(data.total || HARAPAN[data.target] || HARAPAN[targetDipilih] || 0);
+            const lulus = Number(ringkasan ? ringkasan.berhasil : data.lulus || 0);
+            const gagal = Number(ringkasan ? ringkasan.gagal : data.gagal || 0);
+            const dilewati = Number(ringkasan ? ringkasan.dilewati : data.dilewati || 0);
+            const selesai = lulus + gagal + dilewati;
+            const persen = total > 0 ? Math.min(100, (selesai / total) * 100) : 0;
+            const durasi = ringkasan ? ringkasan.durasi : data.durasi;
+
+            elemen.durasi.textContent = formatDurasi(durasi);
+            elemen.lulus.textContent = lulus;
+            elemen.gagal.textContent = gagal;
+            elemen.dilewati.textContent = dilewati;
+
+            elemen.cTotal.textContent = total;
+            elemen.cSelesai.textContent = selesai;
+            elemen.cLulus.textContent = lulus;
+            elemen.cGagal.textContent = gagal;
+            elemen.progresTeks.textContent = selesai + " / " + total;
+            elemen.progresIsi.style.width = persen + "%";
+            elemen.progresBar.setAttribute("aria-valuenow", String(Math.round(persen)));
+
+            elemen.mulai.disabled = sedangJalan;
+            elemen.hentikan.disabled = !sedangJalan;
+
+            document.querySelectorAll(".target-kartu").forEach(function (kartu) {
+                kartu.disabled = sedangJalan;
+            });
+
+            aturTautanLaporan(Boolean(data.laporan_url));
+
+            const teksLog = data.log || "Belum ada proses. Pilih target lalu mulai pengujian.";
+            const dekatBawah = elemen.log.scrollTop + elemen.log.clientHeight >= elemen.log.scrollHeight - 36;
+
+            if (teksLog !== logTerakhir) {
+                elemen.log.textContent = teksLog;
+                logTerakhir = teksLog;
+
+                if (dekatBawah) {
+                    elemen.log.scrollTop = elemen.log.scrollHeight;
+                }
+            }
+
+            if (sedangJalan) {
+                elemen.logMeta.textContent = "berjalan · " + formatDurasi(data.durasi) + " dtk";
+            } else if (kode !== null && kode !== undefined) {
+                elemen.logMeta.textContent = "selesai · " + formatDurasi(durasi) + " dtk";
+            } else {
+                elemen.logMeta.textContent = "menunggu";
+            }
+
+            if (ringkasan && !sedangJalan) {
+                elemen.hasil.hidden = false;
+                elemen.hasilId.textContent = ringkasan.id_sesi || "";
+                elemen.hTotal.textContent = ringkasan.total || 0;
+                elemen.hLulus.textContent = ringkasan.berhasil || 0;
+                elemen.hGagal.textContent = ringkasan.gagal || 0;
+                elemen.hDilewati.textContent = ringkasan.dilewati || 0;
+                elemen.hDurasi.textContent = formatDurasi(ringkasan.durasi);
+                elemen.hPersen.textContent = formatDurasi(ringkasan.persentase) + "%";
+
+                const sukses = Number(ringkasan.gagal || 0) === 0;
+                elemen.hasilStatus.className = "status-pil " + (sukses ? "berhasil" : "gagal");
+                elemen.hasilStatus.textContent = sukses ? "Lulus" : "Gagal";
+
+                elemen.tautanHasil.href = "/laporan";
+            } else {
+                elemen.hasil.hidden = true;
+            }
+
+            renderRiwayat(data.riwayat || []);
+        }
+
+        function renderRiwayat(riwayat) {
+            if (!riwayat.length) {
+                elemen.tabelRiwayat.innerHTML = '<tr class="baris-kosong"><td colspan="7">Belum ada riwayat pengujian.</td></tr>';
+                return;
+            }
+
+            elemen.tabelRiwayat.innerHTML = riwayat.map(function (entri) {
+                const sukses = Number(entri.gagal || 0) === 0;
+                const kelas = sukses ? "berhasil" : "gagal";
+                const status = sukses ? "Lulus" : "Gagal";
+
+                return "<tr>" +
+                    "<td>" + labelWaktu(entri) + "</td>" +
+                    "<td>" + (entri.target || "Semua skenario") + "</td>" +
+                    "<td>" + (entri.total || 0) + "</td>" +
+                    "<td>" + (entri.berhasil || 0) + "</td>" +
+                    "<td>" + (entri.gagal || 0) + "</td>" +
+                    "<td>" + formatDurasi(entri.durasi) + " dtk</td>" +
+                    '<td><span class="status ' + kelas + '">' + status + "</span></td>" +
+                    "</tr>";
+            }).join("");
+        }
+
+        async function mulai() {
+            if (berjalan) {
+                return;
+            }
+
+            aturPesan("Menyiapkan pengujian...", "");
+            elemen.mulai.disabled = true;
+
+            try {
+                const respons = await fetch("/api/run", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        target: targetDipilih,
+                        bersih: elemen.bersih.checked,
+                        buka: elemen.buka.checked
+                    })
+                });
+
+                const data = await respons.json();
+
+                if (!respons.ok) {
+                    aturPesan(data.pesan || "Pengujian tidak dapat dimulai.", "gagal");
+                    elemen.mulai.disabled = false;
+                    return;
+                }
+
+                aturPesan(data.pesan || "Pengujian dimulai.", "sukses");
+                render(data.status);
+            } catch (error) {
+                aturPesan("Server tidak merespons. Pastikan kontrol pengujian masih berjalan.", "gagal");
+                elemen.mulai.disabled = false;
+            }
+        }
+
+        async function hentikan() {
+            elemen.hentikan.disabled = true;
+
+            try {
+                const respons = await fetch("/api/stop", {
+                    method: "POST"
+                });
+                const data = await respons.json();
+
+                aturPesan(data.pesan || "Pengujian dihentikan.", data.berhasil ? "" : "gagal");
+                render(data.status);
+            } catch (error) {
+                aturPesan("Server tidak merespons saat mencoba menghentikan pengujian.", "gagal");
+            }
+        }
+
+        async function poll() {
+            try {
+                const respons = await fetch("/api/status", {
+                    cache: "no-store"
+                });
+
+                if (!respons.ok) {
+                    throw new Error("Status tidak tersedia");
+                }
+
+                render(await respons.json());
+            } catch (error) {
+                aturStatus("TERPUTUS", "gagal");
+                elemen.logMeta.textContent = "server tidak merespons";
+            } finally {
+                window.setTimeout(poll, 1000);
+            }
+        }
+
+        document.querySelectorAll(".target-kartu").forEach(function (kartu) {
+            kartu.addEventListener("click", function () {
+                if (!berjalan) {
+                    targetDisentuh = true;
+                    aturTarget(kartu.dataset.target);
+                    aturPesan("", "");
+                }
+            });
+        });
+
+        elemen.mulai.addEventListener("click", mulai);
+        elemen.hentikan.addEventListener("click", hentikan);
+
+        function perbaruiJam() {
+            elemen.jam.textContent = new Date().toLocaleTimeString("id-ID", {
+                hour12: false
+            });
+        }
+
+        perbaruiJam();
+        window.setInterval(perbaruiJam, 1000);
+        aturTarget("semua");
+        poll();
+    </script>
+</body>
+</html>
