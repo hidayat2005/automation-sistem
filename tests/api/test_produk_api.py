@@ -11,6 +11,14 @@ def test_daftar_produk_api(api):
     assert hasil["responseCode"] == 200
     assert len(hasil["products"]) > 0
 
+    produk = hasil["products"][0]
+
+    for kunci in ("id", "name", "price", "brand", "category"):
+        assert kunci in produk, f"Field produk tidak lengkap: {kunci}"
+
+    assert isinstance(produk["category"], dict)
+    assert "category" in produk["category"]
+
 
 def test_cari_produk_api(api):
     respons = api.post(

@@ -1,13 +1,13 @@
 from config.settings import BASE_URL
 
 
-def _kirim_ulang(page, aksi, maksimal=6):
+def _kirim_ulang(page, aksi, maksimal=6, status_berhasil=(200,)):
     """Mengirim request dan mengulang bila situs sedang penuh."""
     respons = None
     for _ in range(maksimal):
         respons = aksi()
         if (
-            respons.status == 200
+            respons.status in status_berhasil
             and "under heavy load" not in respons.text()
         ):
             return respons
@@ -69,4 +69,5 @@ def hapus_akun(page, data):
                 "password": data["password"],
             },
         ),
+        status_berhasil=(200, 404),
     )

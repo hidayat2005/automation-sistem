@@ -4,6 +4,6 @@ __pycache__/
 .ruff_cache/
 *.pyc
 .env
-test-results/
-screenshots/
-reports/
+/test-results/
+/screenshots/
+/reports/

@@ -30,10 +30,13 @@ def akun_api(api):
 
     yield data
 
-    api.delete(
-        "/api/deleteAccount",
-        form={
-            "email": data["email"],
-            "password": data["password"],
-        },
-    )
+    try:
+        api.delete(
+            "/api/deleteAccount",
+            form={
+                "email": data["email"],
+                "password": data["password"],
+            },
+        )
+    except Exception as error:
+        print(f"\nGagal membersihkan akun API: {error}")

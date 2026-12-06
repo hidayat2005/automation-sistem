@@ -24,6 +24,7 @@ TEMPLATE = PROJECT_ROOT / "templates" / "laporan.html"
 
 RIWAYAT = REPORT_DIR / "riwayat.json"
 BATAS_RIWAYAT = 50
+BATAS_FLAKY = 10.0
 
 NAMA_MODUL = {
     "test_system": "Sistem",
@@ -93,6 +94,41 @@ def nama_tampilan(nama_pengujian):
     label_fungsi = label_fungsi[0].upper() + label_fungsi[1:]
 
     return f"{label_modul}: {label_fungsi}"
+
+
+def kelompokkan_kegagalan(daftar_hasil):
+    urutan = ("Timeout", "API/HTTP", "Browser", "Assertion", "Lainnya")
+    hitung = defaultdict(int)
+
+    for item in daftar_hasil:
+        if item["status"] != "Gagal":
+            continue
+
+        pesan = (item.get("pesan") or "").lower()
+        modul = nama_modul(item["nama"])
+
+        if "timeout" in pesan or "timed out" in pesan:
+            kategori = "Timeout"
+        elif modul.startswith("API "):
+            kategori = "API/HTTP"
+        elif (
+            "playwright" in pesan
+            or "browser" in pesan
+            or "target page" in pesan
+        ):
+            kategori = "Browser"
+        elif "assert" in pesan or "expect" in pesan:
+            kategori = "Assertion"
+        else:
+            kategori = "Lainnya"
+
+        hitung[kategori] += 1
+
+    return {
+        kategori: hitung[kategori]
+        for kategori in urutan
+        if hitung[kategori]
+    }
 
 
 def nama_sistem_operasi():
@@ -774,6 +810,62 @@ def buat_perbandingan(riwayat, sesi_aktif, target, ringkasan):
     )
 
 
+def buat_kualitas_section(
+    persentase_flaky,
+    jumlah_ulang,
+    jumlah_flaky,
+    total,
+    kategori,
+):
+    if persentase_flaky > BATAS_FLAKY:
+        kelas = "bahaya"
+    elif persentase_flaky > 0:
+        kelas = "waspada"
+    else:
+        kelas = "aman"
+
+    chip = "".join(
+        f'<span class="kualitas-chip">{html.escape(label)} '
+        f'<strong>{jumlah}</strong></span>'
+        for label, jumlah in kategori.items()
+    )
+
+    if not chip:
+        chip = '<span class="kualitas-chip netral">Tidak ada kegagalan</span>'
+
+    peringatan = ""
+
+    if persentase_flaky > BATAS_FLAKY:
+        peringatan = (
+            '<p class="kualitas-peringatan">'
+            f'Flaky rate {format_angka(persentase_flaky, 1)}% melewati '
+            f'ambang {format_angka(BATAS_FLAKY, 0)}%. '
+            'Periksa skenario dengan badge Flaky.</p>'
+        )
+
+    return (
+        '<div class="metrik-kualitas">'
+        '<div class="kualitas-item">'
+        '<span class="kualitas-label">Flaky rate</span>'
+        f'<strong class="kualitas-nilai {kelas}">'
+        f'{format_angka(persentase_flaky, 1)}%</strong>'
+        f'<span class="kualitas-catatan">'
+        f'{jumlah_flaky} dari {total} skenario</span>'
+        '</div>'
+        '<div class="kualitas-item">'
+        '<span class="kualitas-label">Rerun</span>'
+        f'<strong class="kualitas-nilai">{jumlah_ulang}</strong>'
+        '<span class="kualitas-catatan">percobaan ulang</span>'
+        '</div>'
+        '<div class="kualitas-item">'
+        '<span class="kualitas-label">Kategori kegagalan</span>'
+        f'<div class="kualitas-chip-baris">{chip}</div>'
+        '</div>'
+        + peringatan
+        + '</div>'
+    )
+
+
 def buat_grafik_tren(
     riwayat,
     kunci,
@@ -1238,6 +1330,14 @@ def buat_laporan(
         and item["status"] == "Berhasil"
     )
 
+    persentase_flaky = (
+        jumlah_flaky / total * 100
+        if total
+        else 0
+    )
+
+    kategori_kegagalan = kelompokkan_kegagalan(daftar_hasil)
+
     total_durasi = sum(
         item["durasi"]
         for item in daftar_hasil
@@ -1590,6 +1690,8 @@ def buat_laporan(
         "persentase": round(persentase, 2),
         "jumlah_ulang": jumlah_ulang,
         "jumlah_flaky": jumlah_flaky,
+        "persentase_flaky": round(persentase_flaky, 2),
+        "kategori_kegagalan": kategori_kegagalan,
         "status_sesi": keterangan_sesi,
         "exitstatus": exitstatus,
         "id_sesi": sesi,
@@ -1610,6 +1712,7 @@ def buat_laporan(
             "persentase",
             "jumlah_ulang",
             "jumlah_flaky",
+            "persentase_flaky",
             "status_sesi",
             "exitstatus",
             "id_sesi",
@@ -1633,6 +1736,13 @@ def buat_laporan(
         target,
         ringkasan,
     )
+    kualitas_html = buat_kualitas_section(
+        persentase_flaky,
+        jumlah_ulang,
+        jumlah_flaky,
+        total,
+        kategori_kegagalan,
+    )
     sorotan_html = buat_sorotan_section(daftar_hasil)
 
     laporan_html = render_template(
@@ -1651,6 +1761,7 @@ def buat_laporan(
         DURASI_MAKS=format_angka(durasi_maks),
         TOTAL_DURASI=format_angka(total_durasi),
         CATATAN_ULANG=html.escape(catatan_ulang),
+        KUALITAS=kualitas_html,
         SINYAL=sinyal_html,
         KESEHATAN=kesehatan_html,
         HISTOGRAM=histogram_html,

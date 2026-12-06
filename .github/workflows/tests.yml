@@ -5,6 +5,11 @@ on:
     branches: [main, master]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: "0 18 * * *"
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -23,7 +28,7 @@ jobs:
       - name: Siapkan Python
         uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
+          python-version: "3.14"
           cache: pip
 
       - name: Install dependensi
@@ -40,7 +45,9 @@ jobs:
       - name: Jalankan pengujian
         env:
           HEADLESS: "true"
-        run: pytest
+        run: |
+          mkdir -p reports
+          pytest --junitxml=reports/junit.xml
 
       - name: Unggah laporan dan bukti
         if: always()

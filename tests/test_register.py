@@ -2,13 +2,12 @@ import pytest
 
 from pages.home_page import HalamanUtama
 from pages.register_page import HalamanDaftar
-from utils.data_generator import data_akun_baru
 
 
 @pytest.mark.smoke
-def test_registrasi_pengguna_baru(configured_page):
+def test_registrasi_pengguna_baru(configured_page, akun_ui_baru):
 
-    data = data_akun_baru()
+    data = akun_ui_baru
 
     pendaftar = HalamanDaftar(configured_page)
     pendaftar.buat_akun(data)

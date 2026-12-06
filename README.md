@@ -20,7 +20,8 @@ pembayaran**, dengan laporan hasil pengujian berbahasa Indonesia.
 9. [Konsep Penting](#konsep-penting)
 10. [Laporan Hasil Pengujian](#laporan-hasil-pengujian)
 11. [Linting dan CI](#linting-dan-ci)
-12. [Catatan dan Batasan](#catatan-dan-batasan)
+12. [Troubleshooting](#troubleshooting)
+13. [Catatan dan Batasan](#catatan-dan-batasan)
 
 ---
 
@@ -55,8 +56,11 @@ AUTOMATION-TESTING-SYSTEM/
 ├── jalankan_test.bat        # Menu cepat menjalankan pengujian
 ├── buka_kontrol.bat         # Pintu masuk langsung ke Kontrol Pengujian
 ├── .env                     # Konfigurasi lokal (tidak di-commit)
+├── .env.example             # Contoh konfigurasi yang aman di-commit
+├── .python-version          # Versi Python proyek (3.14)
 │
 ├── .github/
+│   ├── dependabot.yml       # Update dependensi otomatis
 │   └── workflows/
 │       └── tests.yml        # CI: lint + test + unggah laporan
 │
@@ -102,9 +106,11 @@ AUTOMATION-TESTING-SYSTEM/
 │   ├── test_cart.py
 │   └── test_checkout.py
 │
-├── screenshots/             # Bukti screenshot saat test gagal
-├── test-results/            # Trace & video Playwright saat test gagal
-└── reports/                 # Laporan HTML, ringkasan, dan riwayat run
+├── docs/
+│   └── screenshots/         # Pratinjau laporan dan Kontrol Pengujian
+├── screenshots/             # Bukti screenshot saat test gagal (tidak di-commit)
+├── test-results/            # Trace & video Playwright (tidak di-commit)
+└── reports/                 # Laporan hasil generate (tidak di-commit)
 ```
 
 ---
@@ -131,7 +137,11 @@ playwright install chromium
 
 ## Konfigurasi
 
-Semua konfigurasi ada di file `.env`:
+Semua konfigurasi ada di file `.env`. Salin contohnya lebih dulu:
+
+```powershell
+Copy-Item .env.example .env
+```
 
 ```env
 BASE_URL=https://www.automationexercise.com
@@ -142,10 +152,12 @@ NAVIGATION_TIMEOUT=45000
 
 | Variabel | Arti |
 |---|---|
-| `BASE_URL` | Alamat website yang diuji |
+| `BASE_URL` | Alamat website yang diuji (wajib URL `http`/`https`) |
 | `HEADLESS` | `true` = browser tanpa tampilan, `false` = browser tampil |
-| `DEFAULT_TIMEOUT` | Batas waktu tunggu elemen (milidetik) |
-| `NAVIGATION_TIMEOUT` | Batas waktu tunggu navigasi antar halaman (milidetik) |
+| `DEFAULT_TIMEOUT` | Batas waktu tunggu elemen (milidetik, minimal 1) |
+| `NAVIGATION_TIMEOUT` | Batas waktu tunggu navigasi antar halaman (milidetik, minimal 1) |
+
+Nilai yang tidak valid akan langsung menampilkan pesan kesalahan saat konfigurasi dibaca.
 
 > Nilai `HEADLESS` di environment akan menimpa isi `.env`, sehingga bisa dijalankan
 > headless tanpa mengubah file: `$env:HEADLESS="true"`.
@@ -237,6 +249,8 @@ Server lokal akan membuka halaman kontrol di browser. Dari sana Anda bisa:
 
 Server hanya mendengarkan di `127.0.0.1`. Gunakan `--port 9000` untuk mengganti
 port, atau `--tanpa-buka` jika tidak ingin browser terbuka otomatis.
+
+![Kontrol Pengujian](docs/screenshots/kontrol.png)
 
 ### Perintah manual
 
@@ -338,13 +352,16 @@ Pembagian tanggung jawab:
 | `core/base_page.py` | Aksi umum (buka, isi, klik, tunggu, retry) |
 | `utils/` | Data uji, helper API, dan pembuat laporan |
 | `utils/api_client.py` | Klien API + retry saat situs penuh |
+| `utils/kontrol_pengujian.py` | Server lokal Kontrol Pengujian (hanya `127.0.0.1`) |
+| `templates/` | Tampilan HTML laporan dan Kontrol Pengujian |
+| `config/settings.py` | Validasi konfigurasi `.env` dan path output |
 | `conftest.py` | Fixture bersama dan hook pengumpulan hasil |
 
 ---
 
 ## Tabel Test Case
 
-Total: **23 skenario** (5 smoke, 11 regression, 7 api).
+Total: **27 skenario** (4 smoke, 13 regression, 10 api).
 
 | ID | File | Skenario | Langkah Singkat | Hasil yang Diharapkan | Marker |
 |---|---|---|---|---|---|
@@ -371,6 +388,10 @@ Total: **23 skenario** (5 smoke, 11 regression, 7 api).
 | TC-21 | `test_akun_api.py` | Verifikasi login valid via API | POST `/api/verifyLogin` dengan kredensial benar | responseCode 200, "User exists!" | api |
 | TC-22 | `test_akun_api.py` | Verifikasi login password salah | POST `/api/verifyLogin` dengan password salah | responseCode 404, "User not found!" | api |
 | TC-23 | `test_akun_api.py` | Verifikasi login tanpa parameter | POST `/api/verifyLogin` tanpa email/password | responseCode 400, pesan parameter hilang | api |
+| TC-24 | `test_cart.py` | Keranjang kosong | Buka keranjang tanpa menambah produk | Pesan keranjang kosong tampil, tombol checkout tidak ada | regression |
+| TC-25 | `test_akun_api.py` | Verifikasi login tanpa email | POST `/api/verifyLogin` hanya dengan password | responseCode 400, pesan parameter hilang | api |
+| TC-26 | `test_akun_api.py` | Verifikasi login tanpa password | POST `/api/verifyLogin` hanya dengan email | responseCode 400, pesan parameter hilang | api |
+| TC-27 | `test_akun_api.py` | Hapus akun tanpa parameter | DELETE `/api/deleteAccount` tanpa data | responseCode 400, pesan parameter hilang | api |
 
 Cara membaca tabel: satu baris = satu fungsi `test_*` di folder `tests/`.
 Nama fungsi pada kode dibuat sama dengan "Skenario" agar mudah dicari.
@@ -410,10 +431,11 @@ assert "account created" in teks_berhasil
 ### 4. Data Uji Dinamis
 `utils/data_generator.py` membuat email unik setiap kali test dijalankan, sehingga
 test bisa diulang tanpa bentrok data. Data pembayaran ada di
-`test_data/data_pembayaran.json`.
+`test_data/data_pembayaran.json`. Akun uji dihapus otomatis lewat finalizer
+fixture, termasuk saat test gagal sebelum langkah cleanup UI tercapai.
 
 ### 5. Marker
-`pytest.ini` mendefinisikan dua marker:
+`pytest.ini` mendefinisikan tiga marker:
 
 - `smoke` — pengujian dasar memastikan sistem berjalan.
 - `regression` — pengujian ulang fitur secara lebih menyeluruh.
@@ -459,12 +481,16 @@ Seluruh label laporan menggunakan Bahasa Indonesia. Laporan berisi:
   5 run terbaru dengan penanda rerun/flaky.
 - Delta hasil terhadap run pembanding (prioritas target sama): berhasil, gagal,
   dilewati, durasi, serta jumlah rerun/flaky.
+- Flaky rate per run, kategori kegagalan, dan peringatan bila melewati ambang
+  10%.
 - Failure spotlight saat ada test gagal: screenshot, tautan trace Playwright,
   pesan error, dan perintah untuk menjalankan ulang skenario.
 - Informasi lingkungan pengujian (versi Python, Pytest, Playwright,
   sistem operasi, peramban).
 - Filter pencarian, modul, dan status; rincian teknis tiap skenario.
 - Tautan bukti screenshot jika tersedia dan tombol cetak laporan.
+
+![Laporan Pengujian](docs/screenshots/laporan.png)
 
 Berkas pendukung:
 
@@ -513,19 +539,55 @@ Workflow `.github/workflows/tests.yml` berjalan otomatis saat:
 
 - push ke branch `main` atau `master`,
 - pull request,
+- jadwal harian `0 18 * * *` UTC (01.00 WIB),
 - dijalankan manual lewat `workflow_dispatch`.
 
 Tahapan CI:
 
 1. Install dependensi dan browser Chromium Playwright.
 2. Lint dengan `ruff check .`.
-3. Jalankan `pytest` dengan `HEADLESS=true`.
+3. Jalankan `pytest --junitxml=reports/junit.xml` dengan `HEADLESS=true`.
 4. Unggah `reports/`, `screenshots/`, dan `test-results/` sebagai artifact
-   (disimpan 14 hari).
+   (disimpan 14 hari), termasuk XML hasil test.
 
 Karena situs target publik dan bisa lambat, job diberi batas waktu 45 menit.
-Workflow memakai Python 3.13 dan Chromium headless. Konfigurasi paralel dan
+Workflow memakai Python 3.14 dan Chromium headless. Konfigurasi paralel dan
 rerun dari `pytest.ini` otomatis ikut dipakai di CI.
+
+### Branch protection
+
+Branch protection diatur di pengaturan GitHub, bukan lewat file repo:
+
+1. Buka **Settings → Branches → Add branch protection rule**.
+2. Isi pola branch `main`.
+3. Aktifkan **Require a pull request before merging** (opsional untuk kerja solo).
+4. Aktifkan **Require status checks to pass before merging**.
+5. Pilih status check **Lint dan Pengujian** dari workflow CI.
+
+### Audit dependensi
+
+Dependabot memperbarui `requirements.txt` dan GitHub Actions setiap minggu.
+Untuk audit manual:
+
+```powershell
+pip install pip-audit
+pip-audit -r requirements.txt
+```
+
+---
+
+## Troubleshooting
+
+| Gejala | Penyebab umum | Solusi |
+|---|---|---|
+| `Executable doesn't exist` | Browser Playwright belum terpasang | `playwright install chromium` |
+| Timeout saat membuka halaman | Situs lambat atau koneksi bermasalah | Cek internet, naikkan `DEFAULT_TIMEOUT`/`NAVIGATION_TIMEOUT`, coba `pytest -m smoke` |
+| `BASE_URL harus berupa URL...` | Nilai `.env` tidak valid | Salin `.env.example` menjadi `.env`, perbaiki nilainya |
+| Port Kontrol Pengujian sudah dipakai | Server lain aktif di port yang sama | `buka_kontrol.bat --port 9000` |
+| Test flaky atau gagal hanya saat paralel | Situs eksternal dan sesi browser saling memengaruhi | Debug dengan `pytest -n 0 --reruns 0`, lihat badge Flaky/Rerun |
+| Laporan tidak terlihat di GitHub | `reports/` memang di-ignore | Buka laporan lokal atau artifact CI |
+| Screenshot/trace tidak ada | File hanya dibuat saat test gagal | Periksa `screenshots/` dan `test-results/`, trace disimpan on-failure |
+| Browser terbuka di CI | `HEADLESS` tidak diset | `$env:HEADLESS="true"` sebelum `pytest` |
 
 ---
 
@@ -538,6 +600,16 @@ rerun dari `pytest.ini` otomatis ikut dipakai di CI.
   registrasi tetap diuji melalui antarmuka (UI).
 - `HEADLESS=false` membuka jendela browser. Untuk lingkungan CI, gunakan
   `HEADLESS=true`.
+- Kontrol Pengujian tidak punya autentikasi dan hanya aman karena bind ke
+  `127.0.0.1`. Jangan membukanya ke jaringan/LAN.
+- File `reports/`, `screenshots/`, dan `test-results/` adalah artefak generate;
+  ketiganya tidak di-commit. CI mengunggahnya sebagai artifact.
+- Rerun otomatis bisa menutupi flakiness. Periksa kolom Rerun, badge Flaky, dan
+  flaky rate pada laporan sebelum menyimpulkan hasil stabil.
+- Situs eksternal dapat membatasi laju request. Jangan menjalankan suite terlalu
+  sering secara paralel dari banyak mesin.
+- Script `.bat` hanya untuk Windows; test Python tetap dapat dijalankan di
+  Linux/macOS selama Chromium Playwright tersedia.
 - Pengujian API memakai `playwright.request` sehingga tidak membuka browser
   dan tidak memerlukan screenshot.
 - Request analytics/tracker diblokir untuk mempercepat pemuatan halaman.

@@ -33,22 +33,22 @@ TARGET = {
     "semua": {
         "label": "Semua skenario",
         "argumen": [],
-        "jumlah": 23,
+        "jumlah": 27,
     },
     "smoke": {
         "label": "Smoke test",
         "argumen": ["-m", "smoke"],
-        "jumlah": 5,
+        "jumlah": 4,
     },
     "regression": {
         "label": "Regression test",
         "argumen": ["-m", "regression"],
-        "jumlah": 11,
+        "jumlah": 13,
     },
     "api": {
         "label": "API test",
         "argumen": ["tests/api"],
-        "jumlah": 7,
+        "jumlah": 10,
     },
 }
 

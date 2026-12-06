@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
-    <title>Kontrol Pengujian — Automation Exercise</title>
+    <title>Kontrol Pengujian â€” Automation Exercise</title>
     <style>
         :root {
             --ink: #10181c;
@@ -842,7 +842,7 @@
             <span class="merek-tanda">AT</span>
             <div>
                 <strong>Pengujian Otomasi</strong>
-                <span>Automation Exercise · Local Control</span>
+                <span>Automation Exercise Â· Local Control</span>
             </div>
         </div>
         <div class="bilah-meta">
@@ -898,25 +898,25 @@
                     <button type="button" class="target-kartu aktif" data-target="semua">
                         <span class="target-nomor">01</span>
                         <strong>Semua</strong>
-                        <span class="target-jumlah">23 skenario</span>
+                        <span class="target-jumlah">27 skenario</span>
                         <small>Smoke + regression + API</small>
                     </button>
                     <button type="button" class="target-kartu" data-target="smoke">
                         <span class="target-nomor">02</span>
                         <strong>Smoke</strong>
-                        <span class="target-jumlah">5 skenario</span>
+                        <span class="target-jumlah">4 skenario</span>
                         <small>Pemeriksaan cepat alur utama</small>
                     </button>
                     <button type="button" class="target-kartu" data-target="regression">
                         <span class="target-nomor">03</span>
                         <strong>Regression</strong>
-                        <span class="target-jumlah">11 skenario</span>
+                        <span class="target-jumlah">13 skenario</span>
                         <small>Alur bisnis dan interaksi UI</small>
                     </button>
                     <button type="button" class="target-kartu" data-target="api">
                         <span class="target-nomor">04</span>
                         <strong>API</strong>
-                        <span class="target-jumlah">7 skenario</span>
+                        <span class="target-jumlah">10 skenario</span>
                         <small>Endpoint produk dan akun</small>
                     </button>
                 </div>
@@ -950,7 +950,7 @@
             <section class="panel panel-progres">
                 <div class="panel-kepala">
                     <span>Progres</span>
-                    <span id="progresTeks">0 / 23</span>
+                    <span id="progresTeks">0 / 27</span>
                 </div>
                 <div id="progresBar" class="progres-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Progres pengujian">
                     <span id="progresIsi"></span>
@@ -1055,17 +1055,17 @@
         </section>
 
         <footer class="kaki">
-            <span>Sistem Pengujian Otomasi · Automation Exercise</span>
-            <span>Kontrol lokal · 127.0.0.1</span>
+            <span>Sistem Pengujian Otomasi Â· Automation Exercise</span>
+            <span>Kontrol lokal Â· 127.0.0.1</span>
         </footer>
     </main>
 
     <script>
         const HARAPAN = {
-            semua: 23,
-            smoke: 5,
-            regression: 11,
-            api: 7
+            semua: 27,
+            smoke: 4,
+            regression: 13,
+            api: 10
         };
 
         const LABEL = {
@@ -1132,7 +1132,7 @@
                 return cocok[3] + "/" + cocok[2] + " " + cocok[4] + ":" + cocok[5];
             }
 
-            return entri.waktu || "—";
+            return entri.waktu || "â€”";
         }
 
         function aturStatus(teks, kelas) {
@@ -1238,9 +1238,9 @@
             }
 
             if (sedangJalan) {
-                elemen.logMeta.textContent = "berjalan · " + formatDurasi(data.durasi) + " dtk";
+                elemen.logMeta.textContent = "berjalan Â· " + formatDurasi(data.durasi) + " dtk";
             } else if (kode !== null && kode !== undefined) {
-                elemen.logMeta.textContent = "selesai · " + formatDurasi(durasi) + " dtk";
+                elemen.logMeta.textContent = "selesai Â· " + formatDurasi(durasi) + " dtk";
             } else {
                 elemen.logMeta.textContent = "menunggu";
             }

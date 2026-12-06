@@ -198,6 +198,9 @@ def pytest_sessionfinish(session, exitstatus):
     if hasattr(session.config, "workerinput"):
         return
 
+    if session.config.option.collectonly:
+        return
+
     durasi_sesi = (
         time.perf_counter() - WAKTU_MULAI
         if WAKTU_MULAI is not None
@@ -249,6 +252,26 @@ def akun_terdaftar(browser):
     finally:
 
         konteks.close()
+
+
+@pytest.fixture
+def akun_ui_baru(configured_page):
+    """Data akun UI yang dihapus otomatis walau test gagal."""
+
+    from utils.api_helper import hapus_akun
+    from utils.data_generator import data_akun_baru
+
+    data = data_akun_baru()
+
+    yield data
+
+    try:
+
+        hapus_akun(configured_page, data)
+
+    except Exception as error:
+
+        print(f"\nGagal membersihkan akun UI: {error}")
 
 
 # =====================================================
