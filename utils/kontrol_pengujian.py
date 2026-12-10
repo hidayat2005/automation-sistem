@@ -2,6 +2,7 @@ import argparse
 import json
 import mimetypes
 import os
+import queue
 import shutil
 import subprocess
 import sys
@@ -28,6 +29,9 @@ HTML_KONTROL = ROOT / "templates" / "kontrol.html"
 LAPORAN = REPORT_DIR / "laporan_pengujian.html"
 RINGKASAN = REPORT_DIR / "ringkasan.json"
 RIWAYAT = REPORT_DIR / "riwayat.json"
+
+BATAS_DIAM = 300
+BATAS_TOTAL = 1800
 
 TARGET = {
     "semua": {
@@ -176,21 +180,121 @@ class Runner:
 
             return True, "Pengujian dimulai."
 
-    def _pantau(self, proses):
+    def _catat_baris(self, baris):
+        baris = baris.rstrip()
+
+        with self.lock:
+            self.log.append(baris)
+
+            if "::" in baris:
+                if " PASSED" in baris:
+                    self.lulus += 1
+                elif " FAILED" in baris:
+                    self.gagal += 1
+                elif " SKIPPED" in baris:
+                    self.dilewati += 1
+
+    def _kuras_antrian(self, antrian):
+        while True:
+            try:
+                baris = antrian.get_nowait()
+            except queue.Empty:
+                return
+
+            if baris is None:
+                return
+
+            self._catat_baris(baris)
+
+    @staticmethod
+    def _kill_tree(proses):
+        if proses.poll() is not None:
+            return
+
+        if os.name == "nt":
+            subprocess.run(
+                [
+                    "taskkill",
+                    "/F",
+                    "/T",
+                    "/PID",
+                    str(proses.pid),
+                ],
+                capture_output=True,
+                check=False,
+            )
+        else:
+            proses.terminate()
+
         try:
-            for baris in proses.stdout:
-                baris = baris.rstrip()
+            proses.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            proses.kill()
 
-                with self.lock:
-                    self.log.append(baris)
+    def _pantau(self, proses):
+        antrian = queue.Queue()
 
-                    if "::" in baris:
-                        if " PASSED" in baris:
-                            self.lulus += 1
-                        elif " FAILED" in baris:
-                            self.gagal += 1
-                        elif " SKIPPED" in baris:
-                            self.dilewati += 1
+        def baca_output():
+            try:
+                for baris in proses.stdout:
+                    antrian.put(baris)
+            except (OSError, ValueError):
+                pass
+            finally:
+                antrian.put(None)
+
+        threading.Thread(
+            target=baca_output,
+            daemon=True,
+        ).start()
+
+        batas_total = time.perf_counter() + BATAS_TOTAL
+        terakhir_output = time.perf_counter()
+        alasan_henti = ""
+        selesai_baca = False
+
+        try:
+            while True:
+                if proses.poll() is not None:
+                    self._kuras_antrian(antrian)
+                    break
+
+                try:
+                    baris = antrian.get(timeout=0.5)
+                except queue.Empty:
+                    sekarang = time.perf_counter()
+
+                    if sekarang - terakhir_output >= BATAS_DIAM:
+                        alasan_henti = (
+                            f"tidak ada output selama {BATAS_DIAM} detik"
+                        )
+                    elif sekarang >= batas_total:
+                        alasan_henti = (
+                            f"batas total {BATAS_TOTAL} detik terlampaui"
+                        )
+
+                    if alasan_henti:
+                        self._kill_tree(proses)
+
+                        with self.lock:
+                            self.log.append(
+                                "Pengujian dihentikan otomatis: "
+                                f"{alasan_henti}."
+                            )
+
+                        break
+
+                    continue
+
+                if baris is None:
+                    selesai_baca = True
+                    continue
+
+                if selesai_baca:
+                    continue
+
+                terakhir_output = time.perf_counter()
+                self._catat_baris(baris)
 
             proses.wait()
 
@@ -219,9 +323,15 @@ class Runner:
                         )
                     )
 
-                self.log.append(
-                    f"Proses selesai dengan kode {self.kode}."
-                )
+                if alasan_henti:
+                    self.log.append(
+                        "Proses dihentikan otomatis "
+                        f"(kode {self.kode})."
+                    )
+                else:
+                    self.log.append(
+                        f"Proses selesai dengan kode {self.kode}."
+                    )
 
             if self.buka and LAPORAN.exists():
                 webbrowser.open(
@@ -240,25 +350,7 @@ class Runner:
             if not self.proses or self.proses.poll() is not None:
                 return False, "Tidak ada pengujian yang berjalan."
 
-            if os.name == "nt":
-                subprocess.run(
-                    [
-                        "taskkill",
-                        "/F",
-                        "/T",
-                        "/PID",
-                        str(self.proses.pid),
-                    ],
-                    capture_output=True,
-                    check=False,
-                )
-            else:
-                self.proses.terminate()
-
-            try:
-                self.proses.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                self.proses.kill()
+            self._kill_tree(self.proses)
 
             self.kode = self.proses.returncode
             self.selesai = time.perf_counter()

@@ -246,6 +246,8 @@ Server lokal akan membuka halaman kontrol di browser. Dari sana Anda bisa:
 - melihat log Pytest secara langsung;
 - menghentikan pengujian yang sedang berjalan;
 - membuka laporan hasil tanpa mencari file manual.
+- watchdog menghentikan proses otomatis bila tidak ada output selama 5 menit
+  atau total berjalan melewati 30 menit.
 
 Server hanya mendengarkan di `127.0.0.1`. Gunakan `--port 9000` untuk mengganti
 port, atau `--tanpa-buka` jika tidak ingin browser terbuka otomatis.
@@ -515,6 +517,20 @@ Membuka trace Playwright:
 ```powershell
 playwright show-trace "test-results\<nama-test>\trace.zip"
 ```
+
+### Artefak setiap run
+
+- `reports/laporan_pengujian.html` dan `reports/ringkasan.json` **ditimpa** pada
+  setiap run, bukan dibuat sebagai file baru.
+- `reports/riwayat.json` ditambah satu entri per run dan dibatasi 50 entri.
+- `screenshots/` dan `test-results/` dibersihkan otomatis di awal setiap run
+  Pytest, lalu hanya diisi bukti dari run tersebut.
+- Jika seluruh run lulus, kedua folder dihapus lagi di akhir run agar tidak
+  menumpuk.
+- Screenshot dan trace hanya dibuat saat ada kegagalan atau percobaan ulang.
+- `reports/log_teknis.txt` ditimpa saat mode presentasi dijalankan.
+- `.pytest_cache/`, `.ruff_cache/`, dan `__pycache__/` adalah cache tool dan
+  tidak di-commit.
 
 ---
 

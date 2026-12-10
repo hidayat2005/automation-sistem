@@ -2456,6 +2456,663 @@
                 color: black;
             }
         }
+        :root {
+            --ink: #111827;
+            --ink-soft: #475569;
+            --muted: #5b6b7f;
+            --paper: #f4f6fa;
+            --surface: #ffffff;
+            --surface-2: #f8fafc;
+            --line: #edf0f7;
+            --line-strong: #cbd5e1;
+            --teal: #2563eb;
+            --teal-dark: #1d4ed8;
+            --orange: #be185d;
+            --green: #047857;
+            --red: #b91c1c;
+            --amber: #b45309;
+            --display: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+            --body: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+            --mono: "Cascadia Mono", "Consolas", monospace;
+        }
+
+        body {
+            background-image: none;
+            background-color: var(--paper);
+            color: var(--ink-soft);
+        }
+
+        .bilah-atas {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+            border-bottom-color: var(--line);
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+        }
+
+        .merek-tanda {
+            border-radius: 999px;
+            background: linear-gradient(135deg, #2563eb, #38bdf8);
+            box-shadow: 0 0 0 4px #eff6ff;
+            color: #fff;
+        }
+
+        .merek {
+            color: var(--ink);
+        }
+
+        .merek div > span,
+        .bilah-meta span {
+            color: var(--muted);
+        }
+
+        .bilah-meta strong {
+            color: var(--ink);
+        }
+
+        .bilah-meta,
+        .kaki {
+            color: var(--muted);
+        }
+
+        .hero {
+            margin-top: 18px;
+            padding: 28px 30px;
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8fbff 55%, #eff6ff 100%);
+            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+        }
+
+        .eyebrow {
+            color: var(--teal);
+            font-weight: 600;
+        }
+
+        .skor-angka,
+        .skor-total {
+            font-family: var(--display);
+            letter-spacing: -0.06em;
+        }
+
+        .skor-label,
+        .skor-garis {
+            color: var(--muted);
+        }
+
+        .status-utama {
+            border: 1px solid currentColor;
+            border-radius: 999px;
+            background: #fff;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+
+        .panel,
+        .metrik,
+        .spesifikasi,
+        .tren-riwayat,
+        .sorotan-kartu,
+        .panel-sinyal,
+        .tabel-wrapper {
+            border-color: var(--line);
+            border-radius: 18px;
+        }
+
+        .panel,
+        .tren-riwayat,
+        .sorotan-kartu,
+        .panel-sinyal,
+        .tabel-wrapper {
+            background: var(--surface);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .panel:hover,
+        .sorotan-kartu:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+        }
+
+        .metrik {
+            gap: 12px;
+            overflow: visible;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .metrik-item {
+            padding: 17px 18px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+        }
+
+        .metrik-label {
+            color: var(--muted);
+            letter-spacing: 0.1em;
+        }
+
+        .metrik-nilai {
+            font-family: var(--display);
+            font-size: 29px;
+            letter-spacing: -0.04em;
+        }
+
+        .metrik-kualitas {
+            overflow: hidden;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--line);
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+        }
+
+        .kualitas-item {
+            background: var(--surface);
+        }
+
+        .spesifikasi {
+            overflow: hidden;
+            background: var(--line);
+        }
+
+        .spec-item {
+            background: var(--surface);
+        }
+
+        .bagian-kepala {
+            border-bottom-color: var(--line);
+        }
+
+        .bagian-kepala h2 {
+            letter-spacing: -0.03em;
+        }
+
+        .panel-kepala {
+            color: var(--muted);
+        }
+
+        .tombol-cetak {
+            border: 1px solid var(--teal);
+            border-radius: 999px;
+            background: var(--teal);
+            color: #fff;
+            box-shadow: 0 8px 18px -4px rgba(37, 99, 235, 0.38);
+        }
+
+        .tombol-cetak:hover {
+            background: var(--teal-dark);
+        }
+
+        .badge-ulang {
+            border-color: #fde68a;
+            border-radius: 999px;
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .status,
+        .tautan-bukti {
+            border-radius: 999px;
+        }
+
+        th {
+            background: var(--surface-2);
+            color: var(--muted);
+        }
+
+        td,
+        th {
+            border-bottom-color: var(--line);
+        }
+
+        tbody tr:hover td {
+            background: #f8fafc;
+        }
+
+        .delta-tag.membaik {
+            border-color: #bbf7d0;
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .delta-tag.memburuk {
+            border-color: #fecaca;
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .kualitas-peringatan {
+            border-radius: 0 0 16px 16px;
+        }
+
+        .eyebrow,
+        .metrik-label,
+        .kualitas-label,
+        .kualitas-catatan,
+        .kualitas-chip,
+        .delta-label,
+        .delta-pembanding,
+        .delta-tag,
+        .perbandingan-label,
+        .perbandingan-meta,
+        .perbandingan-catatan,
+        .panel-kepala,
+        .sinyal-skala,
+        .histogram-label,
+        .donat-nilai,
+        .modul-identitas span,
+        .modul-durasi,
+        .lama-durasi,
+        .spec-item dt,
+        .filter-label,
+        .badge-ulang,
+        .status,
+        th,
+        .rincian dt {
+            font-size: 10px;
+        }
+
+        .hero-sub,
+        .hero-catatan,
+        .hero-keterangan,
+        .bagian-deskripsi,
+        .histogram-legenda,
+        .rentang-legenda,
+        .tren-catatan,
+        .tren-legenda,
+        .filter-petunjuk,
+        .filter-info,
+        .donat-nama,
+        .modul-lulus,
+        .spec-item dd,
+        .rincian summary,
+        .rincian dd,
+        .rincian code,
+        .rincian pre,
+        td {
+            font-size: 11px;
+        }
+
+        .tren-tabel,
+        .tabel {
+            font-size: 11px;
+        }
+
+        label,
+        .komposisi-judul,
+        .komposisi span,
+        .komposisi strong,
+        .komposisi em,
+        .rentang-stat,
+        .rentang-stat span,
+        .panel-kepala span,
+        .kaki,
+        .tren-tabel th,
+        .tabel th,
+        .alat-filter button,
+        .status-filter button,
+        .durasi-angka,
+        .filter-petunjuk {
+            font-size: 10px;
+        }
+
+        .tren-tabel td,
+        .tabel td {
+            font-size: 11px;
+        }
+
+        .filter-petunjuk {
+            color: var(--muted);
+        }
+
+        .gauge-teks span,
+        .komposisi span,
+        .komposisi strong,
+        .komposisi em,
+        .donat-teks span,
+        .tabel td.nomor,
+        .tabel th.nomor,
+        .komposisi-legenda span,
+        .komposisi-legenda strong,
+        .komposisi-legenda em,
+        .sorotan-modul,
+        .sorotan-pesan,
+        .sorotan-catatan,
+        .sorotan-perintah,
+        .tombol-salin,
+        .durasi-angka,
+        .sorotan-gambar,
+        .rentang-sumbu,
+        .kualitas-peringatan,
+        label,
+        th {
+            font-size: 10px !important;
+        }
+
+        .tren-tabel td,
+        .tabel td {
+            font-size: 11px !important;
+        }
+
+        .modul-head span {
+            font-size: 10px !important;
+        }
+
+        td.nomor {
+            font-size: 11px !important;
+        }
+
+        @media (max-width: 680px) {
+            .hero {
+                padding: 22px;
+                border-radius: 18px;
+            }
+
+            .metrik {
+                border-radius: 16px;
+            }
+
+            .bilah-atas {
+                position: static;
+            }
+        }
+
+        /* Kartu dan diagram mengikuti contoh frontend */
+        .hero,
+        .panel,
+        .panel-sinyal,
+        .tren-riwayat,
+        .tabel-wrapper,
+        .sorotan-kartu {
+            border: 1px solid #eceeeb;
+            border-radius: 9px;
+            background: #fff;
+            box-shadow: none;
+            transition:
+                border-color 150ms ease,
+                background 150ms ease;
+        }
+
+        .hero {
+            background: #fff;
+        }
+
+        .sorotan-kartu {
+            border-top: 3px solid var(--red);
+        }
+
+        .panel:hover,
+        .sorotan-kartu:hover {
+            transform: none;
+            border-color: #d7eec0;
+            box-shadow: none;
+        }
+
+        .metrik {
+            gap: 11px;
+            border: 0;
+            background: transparent;
+            box-shadow: none;
+        }
+
+        .metrik-item,
+        .rentang-stat {
+            border: 1px solid #eceeeb;
+            border-radius: 9px;
+            background: #fff;
+            box-shadow: none;
+        }
+
+        .metrik-kualitas {
+            border: 1px solid #eceeeb;
+            border-radius: 9px;
+            background: #eceeeb;
+            box-shadow: none;
+        }
+
+        .kualitas-item,
+        .rentang-stat div {
+            background: #fff;
+        }
+
+        .spesifikasi {
+            border: 1px solid #eceeeb;
+            border-radius: 9px;
+            overflow: hidden;
+            background: #eceeeb;
+            box-shadow: none;
+        }
+
+        .spec-item {
+            background: #fff;
+        }
+
+        .sinyal-strip {
+            gap: 7px;
+            padding: 10px 0 16px;
+            border-bottom: 0;
+            background-image: none;
+        }
+
+        .sinyal {
+            position: relative;
+            z-index: 0;
+        }
+
+        .sinyal::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            border-radius: 8px 8px 5px 5px;
+            background: #f2f3f2;
+        }
+
+        .sinyal-batang {
+            position: relative;
+            z-index: 1;
+            border-radius: 5px 5px 2px 2px;
+            background: #a4d94f;
+        }
+
+        .sinyal-batang.gagal {
+            background: #e05b4a;
+        }
+
+        .sinyal-batang.dilewati {
+            background: #ffb45d;
+        }
+
+        .sinyal-batang.lainnya {
+            background: #c7cdc3;
+        }
+
+        .titik {
+            background: #a4d94f;
+        }
+
+        .titik.gagal {
+            background: #e05b4a;
+        }
+
+        .titik.dilewati {
+            background: #ffb45d;
+        }
+
+        .histogram-track {
+            overflow: hidden;
+            padding: 0 3px;
+            border-bottom: 0;
+            border-radius: 8px 8px 5px 5px;
+            background: #f2f3f2;
+        }
+
+        .histogram-batang {
+            border-radius: 5px 5px 0 0;
+        }
+
+        .histogram-segmen.berhasil {
+            background: #a4d94f;
+        }
+
+        .histogram-segmen.gagal {
+            background: #e05b4a;
+        }
+
+        .histogram-segmen.dilewati {
+            background: #ffb45d;
+        }
+
+        .histogram-segmen.lainnya {
+            background: #c7cdc3;
+        }
+
+        .komposisi-batang {
+            overflow: hidden;
+            border: 0;
+            border-radius: 4px;
+            background: #f2f3f2;
+        }
+
+        .komposisi-segmen.berhasil {
+            background: #a4d94f;
+        }
+
+        .komposisi-segmen.gagal {
+            background: #e05b4a;
+        }
+
+        .komposisi-segmen.dilewati {
+            background: #ffb45d;
+        }
+
+        .gauge-latar {
+            stroke: #f0f1ef;
+        }
+
+        .gauge-isi {
+            stroke: #7ebd38;
+        }
+
+        .gauge-isi.gagal {
+            stroke: #e05b4a;
+        }
+
+        .gauge-isi.dilewati {
+            stroke: #ffb45d;
+        }
+
+        .gauge-isi.kosong {
+            stroke: #c7cdc3;
+        }
+
+        .donat-latar {
+            stroke: #f0f1ef;
+        }
+
+        .donat-0 {
+            --donat: #7ebd38;
+        }
+
+        .donat-1 {
+            --donat: #a4d94f;
+        }
+
+        .donat-2 {
+            --donat: #c3e58a;
+        }
+
+        .donat-3 {
+            --donat: #e9f34b;
+        }
+
+        .donat-4 {
+            --donat: #d7eec0;
+        }
+
+        .donat-5 {
+            --donat: #8ac34a;
+        }
+
+        .donat-6 {
+            --donat: #b2df7b;
+        }
+
+        .donat-7 {
+            --donat: #ffb45d;
+        }
+
+        .rentang-kotak {
+            border-color: #7ebd38;
+            background: rgba(164, 217, 79, 0.2);
+        }
+
+        .rentang-median {
+            background: #5f8f2b;
+        }
+
+        .rentang-titik {
+            border-color: #fff;
+            background: #7ebd38;
+        }
+
+        .rentang-titik.rata {
+            background: #ffb45d;
+        }
+
+        .rentang-titik.p95 {
+            background: #5f8f2b;
+        }
+
+        .tren-area.lulus {
+            fill: #a4d94f;
+        }
+
+        .tren-garis.lulus {
+            stroke: #7ebd38;
+        }
+
+        .titik-berhasil {
+            fill: #7ebd38;
+        }
+
+        .titik-dilewati {
+            fill: #ffb45d;
+        }
+
+        @media print {
+            .bilah-atas {
+                position: static;
+                backdrop-filter: none;
+            }
+
+            .hero {
+                background: #fff;
+                box-shadow: none;
+            }
+
+            .panel,
+            .metrik,
+            .spesifikasi,
+            .tren-riwayat,
+            .sorotan-kartu,
+            .panel-sinyal,
+            .tabel-wrapper {
+                box-shadow: none;
+                border-color: #cbd5e1;
+            }
+
+            .panel:hover,
+            .sorotan-kartu:hover {
+                transform: none;
+            }
+        }
     </style>
 </head>
 <body>

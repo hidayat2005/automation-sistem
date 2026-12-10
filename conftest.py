@@ -1,6 +1,7 @@
 
 import os
 import re
+import shutil
 import time
 
 import pytest
@@ -10,6 +11,7 @@ from config.settings import (
     HEADLESS,
     NAVIGATION_TIMEOUT,
     SCREENSHOT_DIR,
+    TEST_RESULTS_DIR,
 )
 from utils.report import buat_laporan, nama_file_aman
 
@@ -151,7 +153,11 @@ def pytest_runtest_logreport(report):
 
     data["fase"][report.when] = report.outcome
 
-    if report.failed:
+    if report.outcome == "rerun":
+
+        data["pernah_gagal"] = True
+
+    elif report.failed:
 
         data["status"] = "Gagal"
 
@@ -192,6 +198,16 @@ def pytest_sessionstart(session):
     global WAKTU_MULAI
     WAKTU_MULAI = time.perf_counter()
 
+    if hasattr(session.config, "workerinput"):
+        return
+
+    if session.config.option.collectonly:
+        return
+
+    for folder in (SCREENSHOT_DIR, TEST_RESULTS_DIR):
+        shutil.rmtree(folder, ignore_errors=True)
+        folder.mkdir(parents=True, exist_ok=True)
+
 
 def pytest_sessionfinish(session, exitstatus):
 
@@ -216,6 +232,10 @@ def pytest_sessionfinish(session, exitstatus):
             "Semua skenario"
         )
     )
+
+    if exitstatus == 0:
+        for folder in (SCREENSHOT_DIR, TEST_RESULTS_DIR):
+            shutil.rmtree(folder, ignore_errors=True)
 
 
 # =====================================================
